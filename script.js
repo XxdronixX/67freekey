@@ -6,6 +6,7 @@ const DURACAO_MS = ((3 * 3600) + (30 * 60) + 1) * 1000;
 const TOTAL_STEPS = 9;
 const REQUIRED_AWAY_MS = 15000;
 
+// 20 sites diferentes no pool secreto (nunca exibidos na tela)
 const SECRET_POOL = [
   "https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/",
   "https://en.wikipedia.org/wiki/Special:Random",
@@ -15,7 +16,18 @@ const SECRET_POOL = [
   "https://www.sciencedaily.com/",
   "https://www.bbc.com/news",
   "https://www.smithsonianmag.com/",
-  "https://www.wired.com/"
+  "https://www.wired.com/",
+  "https://www.aljazeera.com/",
+  "https://www.reuters.com/",
+  "https://www.apnews.com/",
+  "https://www.theguardian.com/",
+  "https://www.npr.org/",
+  "https://www.pbs.org/",
+  "https://www.nature.com/",
+  "https://www.space.com/",
+  "https://www.history.com/",
+  "https://www.imdb.com/",
+  "https://www.archive.org/"
 ];
 
 function shuffleQueue() {
@@ -35,6 +47,7 @@ const TXT = isPt ? {
   targetMini: "ALVO",
   confirm: "CONFIRMAR",
   stepLabel: (n) => `NÓ ${n} / ${TOTAL_STEPS}`,
+  waitRule: "ESPERE 15 SEGUNDOS FORA",
   launch: "ABRIR NÓ",
   next: "AVANÇAR",
   doneTag: "09/09 // ACESSO LIBERADO",
@@ -44,9 +57,9 @@ const TXT = isPt ? {
   note: "Recarregue a página manualmente apenas para gerar outra key.",
   wa: "XxdronixX Client Comunidade",
   idle: ":: AGUARDANDO DISPARO ::",
-  away: ":: RASTREANDO SESSÃO EXTERNA ::",
+  away: ":: 15s FORA // NÃO VOLTE CEDO ::",
   ok: ":: SINCRONIZADO // PROSSIGA ::",
-  glitchErr: "V0c̣€ r3t0rn0u c3d0 // R3-4BR4 0 NÓ",
+  glitchErr: "V0c̣€ r3t0rn0u c3d0 // NÃ0 C0NT0U // 15s",
   gen: "GERANDO...",
   exp: "EXPIRA EM: ",
   expOut: "EXPIRADO // REINICIANDO...",
@@ -58,6 +71,7 @@ const TXT = isPt ? {
   targetMini: "MATCH",
   confirm: "CONFIRM",
   stepLabel: (n) => `NODE ${n} / ${TOTAL_STEPS}`,
+  waitRule: "WAIT 15 SECONDS OUTSIDE",
   launch: "LAUNCH NODE",
   next: "PROCEED",
   doneTag: "09/09 // ACCESS GRANTED",
@@ -67,9 +81,9 @@ const TXT = isPt ? {
   note: "Manual page reload required for another key.",
   wa: "XxdronixX Client Comunidade",
   idle: ":: AWAITING LAUNCH ::",
-  away: ":: TRACKING EXTERNAL SESSION ::",
+  away: ":: 15s OUTSIDE // DO NOT RETURN EARLY ::",
   ok: ":: SYNCED // PROCEED ::",
-  glitchErr: "Y0u r3tUrn3d t00 s00n // R3-L4UNCH",
+  glitchErr: "Y0u r3tUrn3d t00 s00n // N0T C0UNT3D // 15s",
   gen: "GENERATING...",
   exp: "EXPIRES IN: ",
   expOut: "EXPIRED // RESETTING...",
@@ -83,6 +97,7 @@ function applyLang() {
   document.getElementById("tVerifyTag").textContent = TXT.verifyTag;
   document.getElementById("tTargetMini").textContent = TXT.targetMini;
   document.getElementById("tConfirm").textContent = TXT.confirm;
+  document.getElementById("waitRule").textContent = TXT.waitRule;
   document.getElementById("tLaunch").textContent = TXT.launch;
   document.getElementById("tNext").textContent = TXT.next;
   document.getElementById("tDoneTag").textContent = TXT.doneTag;
@@ -99,71 +114,6 @@ let leftAt = null;
 let unlocked = false;
 let currentKey = "";
 let timerInterval = null;
-
-const logoSource = new Image();
-logoSource.src = "tot.png";
-
-function renderMirroredPhoto(idx) {
-  const canvas = document.getElementById("mirrorCanvas");
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#050408";
-  ctx.fillRect(0, 0, w, h);
-
-  const drawMirror = () => {
-    const mode = idx % 3;
-    ctx.save();
-    if (mode === 0) {
-      ctx.drawImage(logoSource, 0, 0, w / 2, h);
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(logoSource, 0, 0, w / 2, h);
-    } else if (mode === 1) {
-      ctx.translate(0, h);
-      ctx.scale(1, -1);
-      ctx.drawImage(logoSource, 0, 0, w, h);
-    } else {
-      const hw = w / 2;
-      const hh = h / 2;
-      ctx.drawImage(logoSource, 0, 0, hw, hh);
-      ctx.save();
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(logoSource, 0, 0, hw, hh);
-      ctx.restore();
-      ctx.save();
-      ctx.translate(0, h);
-      ctx.scale(1, -1);
-      ctx.drawImage(logoSource, 0, 0, hw, hh);
-      ctx.restore();
-      ctx.save();
-      ctx.translate(w, h);
-      ctx.scale(-1, -1);
-      ctx.drawImage(logoSource, 0, 0, hw, hh);
-      ctx.restore();
-    }
-    ctx.restore();
-
-    for (let i = 0; i < 6; i++) {
-      const sy = Math.floor(Math.random() * h);
-      const sh = 4 + Math.floor(Math.random() * 10);
-      const dx = (Math.random() - 0.5) * 28;
-      ctx.drawImage(canvas, 0, sy, w, sh, dx, sy, w, sh);
-    }
-
-    ctx.fillStyle = "rgba(255, 30, 122, 0.16)";
-    ctx.fillRect(0, 0, w, h);
-  };
-
-  if (logoSource.complete && logoSource.naturalWidth > 0) {
-    drawMirror();
-  } else {
-    logoSource.onload = drawMirror;
-  }
-}
 
 function shapeSvg(s) {
   if (s === "triangle") return `<svg viewBox="0 0 40 40" width="38" height="38"><polygon points="20,5 36,35 4,35" fill="currentColor"></polygon></svg>`;
@@ -213,10 +163,6 @@ function loadStep(idx) {
   document.getElementById("stepPct").textContent = pct + "%";
   document.getElementById("stepBar").style.width = pct + "%";
 
-  const code = "MR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-  document.getElementById("mirrorCode").textContent = code;
-  renderMirroredPhoto(idx);
-
   const log = document.getElementById("glitchLog");
   log.className = "glitch-log";
   log.textContent = TXT.idle;
@@ -252,9 +198,6 @@ function checkReturn() {
     document.getElementById("btnLaunch").classList.add("hidden");
     document.getElementById("btnNext").classList.remove("hidden");
   } else {
-    document.getElementById("mirrorCode").textContent =
-      "MR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-    renderMirroredPhoto(step);
     log.className = "glitch-log err";
     log.textContent = TXT.glitchErr;
     document.getElementById("btnLaunch").classList.remove("hidden");
