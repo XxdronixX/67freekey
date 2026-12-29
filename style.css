@@ -225,52 +225,27 @@ body {
   transition: width 0.25s ease;
 }
 
-.mirror-card {
+.node-card {
   background: #060509;
   border: 1px solid var(--edge);
-  padding: 10px;
+  padding: 14px 12px;
   margin-bottom: 14px;
 }
 
-.mirror-top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 1.8px;
+.wait-rule {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 2px;
   color: var(--rose-2);
-  margin-bottom: 8px;
-}
-
-.mirror-flag {
-  color: var(--muted);
-}
-
-.mirror-stage {
-  position: relative;
+  background: rgba(255, 30, 122, 0.1);
   border: 1px solid rgba(255, 30, 122, 0.35);
-  overflow: hidden;
-  background: #020204;
-}
-
-#mirrorCanvas {
-  width: 100%;
-  height: 156px;
-  display: block;
-}
-
-.mirror-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(255, 30, 122, 0.14), transparent 35%, transparent 65%, rgba(255, 30, 122, 0.14)),
-    repeating-linear-gradient(90deg, transparent 0 19px, rgba(255, 255, 255, 0.04) 20px);
-  pointer-events: none;
+  padding: 8px 10px;
+  margin-bottom: 10px;
 }
 
 .glitch-log {
-  margin-top: 10px;
-  min-height: 36px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 10px;
   background: #0c070d;
   border: 1px solid #24111e;
   color: var(--rose-2);
