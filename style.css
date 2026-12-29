@@ -24,7 +24,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 18px;
+  padding: 16px;
   overflow-x: hidden;
 }
 
@@ -42,7 +42,7 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 450px;
+  max-width: 460px;
   background: linear-gradient(180deg, rgba(22, 9, 20, 0.96), rgba(8, 5, 9, 0.99));
   border: 1px solid var(--pink-border);
   border-top: 4px solid var(--pink-main);
@@ -125,8 +125,8 @@ body {
 }
 
 .shield-badge {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   margin: 0 auto 12px;
   border-radius: 999px;
   display: grid;
@@ -174,47 +174,50 @@ body {
 }
 
 .shape-prompt p {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-main);
   margin-bottom: 10px;
 }
 
 .target-shape-box {
-  width: 64px;
-  height: 64px;
+  width: 84px;
+  height: 84px;
   margin: 0 auto;
-  border-radius: 14px;
+  border-radius: 18px;
   border: 2px solid var(--pink-bright);
   background: #180713;
   display: grid;
   place-items: center;
-  font-size: 26px;
+  font-size: 38px;
   color: var(--pink-bright);
-  box-shadow: 0 0 18px rgba(255, 46, 147, 0.35);
+  box-shadow: 0 0 22px rgba(255, 46, 147, 0.38);
 }
 
 .shape-choices {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .shape-btn {
-  padding: 14px 8px;
-  border-radius: 12px;
+  min-height: 76px;
+  padding: 16px 8px;
+  border-radius: 16px;
   background: #0d060c;
-  border: 1px solid rgba(255, 105, 180, 0.28);
+  border: 1.5px solid rgba(255, 105, 180, 0.32);
   color: #fff;
-  font-size: 18px;
+  font-size: 30px;
   cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 
 .shape-btn.active {
   border-color: var(--pink-bright);
-  background: rgba(255, 46, 147, 0.22);
+  background: rgba(255, 46, 147, 0.24);
   color: var(--pink-soft);
-  box-shadow: 0 0 14px rgba(255, 46, 147, 0.3);
+  box-shadow: 0 0 18px rgba(255, 46, 147, 0.36);
 }
 
 .gate-foot {
@@ -288,46 +291,31 @@ body {
   flex: 1;
   text-align: center;
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 800;
   color: #fff;
   background: #250b1d;
   border: 1px solid var(--pink-main);
-  padding: 12px;
-  border-radius: 11px;
+  padding: 14px 12px;
+  border-radius: 12px;
 }
 
 .countdown-pill {
-  min-width: 68px;
+  min-width: 74px;
   text-align: center;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--pink-bright);
   background: #0d050b;
   border: 1px solid var(--pink-border);
-  padding: 12px 10px;
-  border-radius: 11px;
-}
-
-.challenge-input-wrap {
-  margin-bottom: 12px;
-}
-
-.answer-input {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 105, 180, 0.35);
-  background: #090408;
-  color: #fff;
-  font-size: 14px;
-  outline: none;
+  padding: 14px 10px;
+  border-radius: 12px;
 }
 
 button {
   width: 100%;
-  padding: 13px 16px;
-  border-radius: 11px;
+  padding: 14px 16px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 800;
   text-transform: uppercase;
@@ -336,7 +324,14 @@ button {
   border: none;
 }
 
-button:active {
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
