@@ -3,122 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XxdronixX Client — Key Gate</title>
-  <link rel="icon" type="image/png" href="tot.png" />
+  <title>XxdronixX Client - Key Gate</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="bg-glow"></div>
 
-  <main class="shell">
-    <header class="brand-header">
-      <div class="logo-frame">
-        <img src="tot.png" alt="XxdronixX Logo" class="logo-img" />
-      </div>
-      <div class="brand-copy">
-        <h1 class="brand-title"><span class="accent-pink">XxdronixX</span> Client</h1>
-        <p class="brand-sub" data-i18n="subtitle">CHALLENGE KEY TERMINAL</p>
-      </div>
-      <div class="lang-pill" id="langBadge">PT</div>
-    </header>
-
-    <section class="verify-card" id="verifyGateCard">
-      <div class="shield-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
-        </svg>
-      </div>
-      <h2 class="verify-title" data-i18n="gateTitle">Acessar o Conteúdo</h2>
-      <p class="verify-sub" data-i18n="gateSub">Complete a verificação de segurança para continuar</p>
-
-      <div class="target-box">
-        <span data-i18n="gateTargetLabel">Destino da sessão:</span>
-        <code>XxdronixX Key Gate • 6 sites</code>
+  <main class="container">
+    <!-- TELA 1: VERIFICAÇÃO INICIAL (IGUAL À REFERÊNCIA, EM ROSA E PRETO) -->
+    <section id="screen-verify" class="card active">
+      <div class="shield-wrap">
+        <div class="shield-circle">
+          <img src="tot.png" alt="XxdronixX Logo" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="logo-fallback" style="display:none;">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <div class="shape-prompt">
-        <p data-i18n="pickShape">Clique na forma igual a esta:</p>
-        <div class="target-shape-box" id="targetShapeBox"></div>
+      <h1 class="brand-title">XxdronixX</h1>
+      <h2 id="txt-verify-title" class="verify-title">Acessar o Conteúdo</h2>
+      <p id="txt-verify-sub" class="subtitle">Complete a verificação de segurança para continuar</p>
+
+      <div class="redirect-box">
+        <span id="txt-redirect-label" class="redirect-label">Você será redirecionado para:</span>
+        <div class="redirect-url">XxdronixX Client • Key System (6 Etapas)</div>
       </div>
 
-      <div class="shape-choices" id="shapeChoices">
-        <button type="button" class="shape-btn" data-shape="triangle" aria-label="Triângulo" aria-pressed="false">▲</button>
-        <button type="button" class="shape-btn" data-shape="circle" aria-label="Círculo" aria-pressed="false">●</button>
-        <button type="button" class="shape-btn" data-shape="square" aria-label="Quadrado" aria-pressed="false">■</button>
+      <div class="captcha-panel">
+        <p id="txt-captcha-prompt" class="captcha-prompt">Clique na forma igual a esta:</p>
+        <div class="target-shape-box" id="target-shape-display"></div>
+
+        <div class="shapes-row" id="shapes-options">
+          <button type="button" class="shape-btn" data-shape="triangle" aria-label="Triângulo">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <polygon points="32,8 56,54 8,54" fill="#ffffff"/>
+            </svg>
+          </button>
+          <button type="button" class="shape-btn" data-shape="circle" aria-label="Círculo">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="32" cy="32" r="22" fill="#ffffff"/>
+            </svg>
+          </button>
+          <button type="button" class="shape-btn" data-shape="square" aria-label="Quadrado">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <rect x="12" y="12" width="40" height="40" rx="4" fill="#ffffff"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <button type="button" id="btnConfirmGate" class="btn-pink" disabled aria-disabled="true" data-i18n="confirmGate">
-        Confirmar Verificação
+      <button type="button" id="btn-confirm-verify" class="btn-main btn-locked" disabled>
+        <span class="check-icon">✓</span>
+        <span id="txt-btn-confirm">Confirmar Verificação</span>
       </button>
-      <div id="gateErr" class="err-msg" role="alert"></div>
-      <div class="gate-foot" data-i18n="gateFoot">Verificação de segurança obrigatória</div>
-    </section>
 
-    <section class="progress-wrap" id="progressWrap" hidden>
-      <div class="progress-meta">
-        <span data-i18n="progressLabel">Sites</span>
-        <strong id="progressText">0 / 6</strong>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
+      <div class="verify-footer">
+        <span id="txt-security-note">🛡 Verificação de segurança obrigatória</span>
       </div>
     </section>
 
-    <section class="card" id="challengeCard" hidden>
-      <div class="step-tag" id="stepTag">SITE 1 DE 6</div>
-      <h2 class="step-title" id="stepTitle"></h2>
-      <p class="step-desc" id="stepDesc"></p>
+    <!-- TELA 2: DESAFIOS (6 ETAPAS DE SITES COM 9 SEGUNDOS FORA) -->
+    <section id="screen-challenges" class="card">
+      <div class="header-compact">
+        <img src="tot.png" alt="XxdronixX" class="mini-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-inline">XxdronixX Client</div>
+          <div id="txt-step-indicator" class="step-badge">Desafio 1 de 6</div>
+        </div>
+      </div>
 
-      <div class="external-box">
-        <a
-          id="refLink"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="link-btn"
-          data-i18n="openChallengeLink"
-        >
-          Abrir site aleatório
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill" style="width: 16.66%;"></div>
+      </div>
+
+      <div class="challenge-box">
+        <h2 id="txt-ch-title" class="ch-title">Abrir Site e Aguardar 9s</h2>
+        <p id="txt-ch-desc" class="ch-desc">
+          Clique no botão abaixo para abrir o site. Permaneça fora desta aba por pelo menos <b>9 segundos</b> e depois volte aqui.
+        </p>
+
+        <div id="status-box" class="status-box">
+          <span id="txt-status-msg">Aguardando você abrir o site...</span>
+        </div>
+
+        <button type="button" id="btn-open-site" class="btn-main">
+          <span id="txt-btn-open">Abrir Site do Desafio</span>
+        </button>
+
+        <button type="button" id="btn-next-step" class="btn-continue" style="display: none;">
+          <span id="txt-btn-next">Continuar</span>
+        </button>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://whatsapp.com/channel/0029Vb9UXGAGzzKSntfuZJ2B" target="_blank" rel="noopener noreferrer" class="wa-link">
+          WhatsApp: XxdronixX Client Comunidade
         </a>
-        <div class="countdown-pill" id="awayStatus">0/9s</div>
+        <a href="mailto:rodnrodn477@gmail.com" class="support-link">
+          Suporte: rodnrodn477@gmail.com
+        </a>
       </div>
-
-      <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep" hidden disabled aria-disabled="true">
-        Continuar
-      </button>
-
-      <div id="errMsg" class="err-msg" role="alert"></div>
     </section>
 
-    <section class="key-card" id="resultCard" hidden>
-      <div class="badge-live" data-i18n="keyUnlocked">KEY LIBERADA</div>
-      <div id="keyText" class="key-box"></div>
-      <div id="timerText" class="timer-box">03:30:01</div>
-      <button type="button" id="btnCopy" class="btn-copy" data-i18n="copyKey">
-        Copiar Key
-      </button>
-      <p class="lock-note" data-i18n="noResetNote">
-        Sem botão de repetir: só reinicia automaticamente quando o timer de 03:30:01 expirar.
-      </p>
-    </section>
-
-    <footer class="footer-panel">
-      <a
-        href="https://whatsapp.com/channel/0029Vb9UXGAGzzKSntfuZJ2B"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="wa-link"
-      >
-        <span data-i18n="joinChannel">Join meu canal • Follow the</span>
-        <strong>XxdronixX Client Comunidade</strong>
-        <span class="wa-tag">WhatsApp</span>
-      </a>
-
-      <div class="support-row">
-        <span data-i18n="supportLabel">Suporte:</span>
-        <a href="mailto:rodnrodn477@gmail.com">rodnrodn477@gmail.com</a>
+    <!-- TELA 3: KEY GERADA (SEM BOTÃO DE GERAR OUTRA) -->
+    <section id="screen-key" class="card">
+      <div class="shield-wrap">
+        <div class="shield-circle">
+          <img src="tot.png" alt="XxdronixX Logo" class="logo-img" onerror="this.style.display='none'" />
+        </div>
       </div>
-    </footer>
+
+      <h1 class="brand-title">XxdronixX</h1>
+      <p id="txt-key-ready" class="subtitle success-text">Todos os 6 desafios concluídos!</p>
+
+      <div id="key-loading" class="status-box">Gerando sua key...</div>
+
+      <div id="key-result-area" style="display: none;">
+        <div id="key-value" class="key-display"></div>
+        <div id="key-timer" class="timer-display">EXPIRES IN: 03:30:01</div>
+
+        <button type="button" id="btn-copy-key" class="btn-copy">
+          <span id="txt-btn-copy">Copiar Key</span>
+        </button>
+      </div>
+
+      <div id="key-error" class="error-msg"></div>
+
+      <div class="footer-links">
+        <a href="https://whatsapp.com/channel/0029Vb9UXGAGzzKSntfuZJ2B" target="_blank" rel="noopener noreferrer" class="wa-link">
+          WhatsApp: XxdronixX Client Comunidade
+        </a>
+        <a href="mailto:rodnrodn477@gmail.com" class="support-link">
+          Suporte: rodnrodn477@gmail.com
+        </a>
+      </div>
+    </section>
   </main>
 
   <script src="script.js"></script>
