@@ -136,6 +136,12 @@ function applyI18n() {
   });
 }
 
+function setGateButtonEnabled(enabled) {
+  const btn = document.getElementById("btnConfirmGate");
+  btn.disabled = !enabled;
+  btn.setAttribute("aria-disabled", String(!enabled));
+}
+
 function buildRandomSites() {
   const pool = [...SITE_POOL];
   const picked = [];
@@ -156,8 +162,11 @@ function setupShapeGate(notice = "") {
   pickedShape = "";
   document.getElementById("targetShapeBox").textContent = SHAPES[targetShape];
   document.getElementById("gateErr").textContent = notice;
-  document.getElementById("btnConfirmGate").disabled = true;
-  document.querySelectorAll(".shape-btn").forEach((btn) => btn.classList.remove("active"));
+  setGateButtonEnabled(false);
+  document.querySelectorAll("#shapeChoices .shape-btn").forEach((btn) => {
+    btn.classList.remove("active");
+    btn.setAttribute("aria-pressed", "false");
+  });
 }
 
 function bloco3() {
@@ -179,8 +188,11 @@ function renderStep(notice = "") {
   document.getElementById("stepDesc").textContent = T.stepDesc;
   document.getElementById("refLink").href = roundSites[stepIndex];
   document.getElementById("awayStatus").textContent = "0/9s";
-  document.getElementById("btnVerify").hidden = true;
-  document.getElementById("btnVerify").disabled = true;
+
+  const btnVerify = document.getElementById("btnVerify");
+  btnVerify.hidden = true;
+  btnVerify.disabled = true;
+  btnVerify.setAttribute("aria-disabled", "true");
   document.getElementById("errMsg").textContent = notice;
 }
 
@@ -228,6 +240,7 @@ async function generateKeyInFirebase() {
   const btn = document.getElementById("btnVerify");
   const errEl = document.getElementById("errMsg");
   btn.disabled = true;
+  btn.setAttribute("aria-disabled", "true");
   btn.textContent = T.generating;
   errEl.textContent = "";
 
@@ -252,6 +265,7 @@ async function generateKeyInFirebase() {
     if (!res.ok) {
       errEl.textContent = `HTTP ${res.status}`;
       btn.disabled = false;
+      btn.setAttribute("aria-disabled", "false");
       btn.textContent = T.verifyStep;
       return;
     }
@@ -267,6 +281,7 @@ async function generateKeyInFirebase() {
   } catch (_) {
     errEl.textContent = "Network error";
     btn.disabled = false;
+    btn.setAttribute("aria-disabled", "false");
     btn.textContent = T.verifyStep;
   }
 }
@@ -311,12 +326,17 @@ async function copyKey() {
   setTimeout(() => { btn.textContent = T.copyKey; }, 1800);
 }
 
-document.querySelectorAll(".shape-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".shape-btn").forEach((b) => b.classList.remove("active"));
+document.querySelectorAll("#shapeChoices .shape-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelectorAll("#shapeChoices .shape-btn").forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-pressed", "false");
+    });
     btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
     pickedShape = btn.dataset.shape;
-    document.getElementById("btnConfirmGate").disabled = false;
+    setGateButtonEnabled(true);
     document.getElementById("gateErr").textContent = "";
   });
 });
@@ -337,8 +357,10 @@ document.getElementById("refLink").addEventListener("click", () => {
   waitingReturn = true;
   leftAtMs = Date.now();
   stepCompleted = false;
-  document.getElementById("btnVerify").hidden = true;
-  document.getElementById("btnVerify").disabled = true;
+  const btn = document.getElementById("btnVerify");
+  btn.hidden = true;
+  btn.disabled = true;
+  btn.setAttribute("aria-disabled", "true");
   document.getElementById("errMsg").textContent = "";
 });
 
@@ -360,19 +382,21 @@ document.addEventListener("visibilitychange", () => {
     waitingReturn = false;
     leftAtMs = 0;
 
+    const btn = document.getElementById("btnVerify");
     if (awayMs >= AWAY_REQUIRED_MS) {
       stepCompleted = true;
       document.getElementById("awayStatus").textContent = "9/9s ✓";
       document.getElementById("errMsg").textContent = "";
-      const btn = document.getElementById("btnVerify");
       btn.hidden = false;
       btn.disabled = false;
+      btn.setAttribute("aria-disabled", "false");
       btn.textContent = T.verifyStep;
     } else {
       stepCompleted = false;
       document.getElementById("awayStatus").textContent = `${awaySec}/9s`;
-      document.getElementById("btnVerify").hidden = true;
-      document.getElementById("btnVerify").disabled = true;
+      btn.hidden = true;
+      btn.disabled = true;
+      btn.setAttribute("aria-disabled", "true");
       document.getElementById("errMsg").textContent = T.tooFast(awaySec);
     }
   }
