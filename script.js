@@ -4,9 +4,8 @@ const DURACAO_STR = "03:30:01";
 const DURACAO_MS = ((3 * 3600) + (30 * 60) + 1) * 1000;
 
 const TOTAL_STEPS = 9;
-const REQUIRED_AWAY_MS = 15000; // 15 segundos reais fora do site
+const REQUIRED_AWAY_MS = 15000;
 
-// Pool secreto de sites (nunca exibido na interface)
 const SECRET_POOL = [
   "https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/",
   "https://en.wikipedia.org/wiki/Special:Random",
@@ -101,7 +100,6 @@ let unlocked = false;
 let currentKey = "";
 let timerInterval = null;
 
-// Carrega tot.png para gerar foto espelhada no canvas
 const logoSource = new Image();
 logoSource.src = "tot.png";
 
@@ -119,18 +117,15 @@ function renderMirroredPhoto(idx) {
     const mode = idx % 3;
     ctx.save();
     if (mode === 0) {
-      // Espelho horizontal duplo (caleidoscópio)
       ctx.drawImage(logoSource, 0, 0, w / 2, h);
       ctx.translate(w, 0);
       ctx.scale(-1, 1);
       ctx.drawImage(logoSource, 0, 0, w / 2, h);
     } else if (mode === 1) {
-      // Espelho vertical
       ctx.translate(0, h);
       ctx.scale(1, -1);
       ctx.drawImage(logoSource, 0, 0, w, h);
     } else {
-      // Grade espelhada 2x2
       const hw = w / 2;
       const hh = h / 2;
       ctx.drawImage(logoSource, 0, 0, hw, hh);
@@ -152,7 +147,6 @@ function renderMirroredPhoto(idx) {
     }
     ctx.restore();
 
-    // Fatias glitch rosa
     for (let i = 0; i < 6; i++) {
       const sy = Math.floor(Math.random() * h);
       const sh = 4 + Math.floor(Math.random() * 10);
@@ -246,7 +240,9 @@ document.getElementById("btnLaunch").addEventListener("click", () => {
 function checkReturn() {
   if (!leftAt || unlocked) return;
   const elapsed = Date.now() - leftAt;
+
   leftAt = null;
+  unlocked = false;
 
   const log = document.getElementById("glitchLog");
   if (elapsed >= REQUIRED_AWAY_MS) {
@@ -256,8 +252,12 @@ function checkReturn() {
     document.getElementById("btnLaunch").classList.add("hidden");
     document.getElementById("btnNext").classList.remove("hidden");
   } else {
+    document.getElementById("mirrorCode").textContent =
+      "MR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    renderMirroredPhoto(step);
     log.className = "glitch-log err";
     log.textContent = TXT.glitchErr;
+    document.getElementById("btnLaunch").classList.remove("hidden");
     document.getElementById("btnNext").classList.add("hidden");
   }
 }
