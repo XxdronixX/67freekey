@@ -38,9 +38,18 @@ body {
   z-index: 0;
 }
 
-.shell {
+.shell,
+.verify-card,
+.shape-choices,
+.shape-btn,
+button,
+a {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  touch-action: manipulation;
+}
+
+.shell {
   width: 100%;
   max-width: 460px;
   background: linear-gradient(180deg, rgba(22, 9, 20, 0.96), rgba(8, 5, 9, 0.99));
@@ -201,23 +210,26 @@ body {
 }
 
 .shape-btn {
-  min-height: 76px;
+  min-height: 78px;
   padding: 16px 8px;
   border-radius: 16px;
   background: #0d060c;
-  border: 1.5px solid rgba(255, 105, 180, 0.32);
+  border: 1.5px solid rgba(255, 105, 180, 0.38);
   color: #fff;
-  font-size: 30px;
+  font-size: 32px;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(255, 46, 147, 0.25);
 }
 
 .shape-btn.active {
   border-color: var(--pink-bright);
-  background: rgba(255, 46, 147, 0.24);
+  background: rgba(255, 46, 147, 0.28);
   color: var(--pink-soft);
-  box-shadow: 0 0 18px rgba(255, 46, 147, 0.36);
+  box-shadow: 0 0 18px rgba(255, 46, 147, 0.4);
 }
 
 .gate-foot {
@@ -322,23 +334,29 @@ button {
   letter-spacing: 0.8px;
   cursor: pointer;
   border: none;
-}
-
-button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-  pointer-events: none;
-  box-shadow: none;
-}
-
-button:active:not(:disabled) {
-  transform: scale(0.97);
+  transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
 }
 
 .btn-pink {
   background: linear-gradient(135deg, var(--pink-main), #c9186d);
   color: #fff;
   box-shadow: 0 8px 24px rgba(255, 46, 147, 0.32);
+}
+
+.btn-pink:disabled,
+.btn-pink[aria-disabled="true"] {
+  background: #140b12;
+  color: #5c3b4d;
+  border: 1px solid rgba(255, 46, 147, 0.14);
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  filter: brightness(0.55) saturate(0.35);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .err-msg {
