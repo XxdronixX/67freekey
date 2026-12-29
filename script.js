@@ -2,146 +2,179 @@ const DB_BASE_URL = "https://on-and-off-de806-default-rtdb.firebaseio.com";
 const KEY_PREFIX = "XxdronixX";
 const DURACAO_STR = "03:30:01";
 const DURACAO_MS = ((3 * 3600) + (30 * 60) + 1) * 1000;
-const REQUIRED_AWAY_MS = 9000;
-const TOTAL_STEPS = 6;
 
-// Lista secreta de sites (nunca exibida na tela)
-const RELAY_POOL = [
+const TOTAL_STEPS = 9;
+const REQUIRED_AWAY_MS = 15000; // 15 segundos reais fora do site
+
+// Pool secreto de sites (nunca exibido na interface)
+const SECRET_POOL = [
   "https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/",
   "https://en.wikipedia.org/wiki/Special:Random",
   "https://www.britannica.com/",
   "https://www.nationalgeographic.com/",
   "https://www.nasa.gov/",
-  "https://www.sciencedaily.com/"
+  "https://www.sciencedaily.com/",
+  "https://www.bbc.com/news",
+  "https://www.smithsonianmag.com/",
+  "https://www.wired.com/"
 ];
 
-function buildSecretQueue() {
-  const head = RELAY_POOL[0];
-  const tail = RELAY_POOL.slice(1).sort(() => Math.random() - 0.5);
-  return [head, ...tail];
+function shuffleQueue() {
+  const arr = [...SECRET_POOL];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
-// Idioma automático (PT / EN)
 const isPt = (navigator.language || "en").toLowerCase().startsWith("pt");
-const T = isPt ? {
+const TXT = isPt ? {
   client: "Client",
-  sub: "Complete as 6 etapas abaixo para gerar sua key.",
-  capVerify: "Verificar",
-  capSteps: "Etapas 1-6",
-  capKey: "Key",
-  verifyTitle: "Verificação de Segurança",
-  verifyDesc: "Selecione a forma igual para liberar as 6 etapas.",
-  targetLabel: "FORMA ALVO",
-  confirmBtn: "Confirmar Verificação",
-  stepCounter: (n) => `Etapa ${n} de ${TOTAL_STEPS}`,
-  stepHeading: (n) => `Checkpoint ${n}`,
-  stepDesc: "Abra o checkpoint externo e fique fora por pelo menos 9 segundos antes de voltar.",
-  noticeTitle: "Aviso de Segurança",
-  noticeText: "Voltar antes do tempo não contará. Automação ou bots invalidam o progresso.",
-  locked: "Bloqueado — abra o checkpoint para iniciar.",
-  waiting: "Checkpoint aberto — aguarde 9s fora antes de voltar.",
-  tooEarly: (s) => `Voltou cedo demais (${s}s). Fique fora por pelo menos 9s.`,
-  unlocked: "Concluído — clique em Continuar.",
-  openRelay: "Abrir Checkpoint (9s)",
-  continueStep: "Continuar para Próxima Etapa",
-  doneTitle: "Todas as 6 etapas concluídas!",
-  doneSub: "Sua key de acesso foi gerada abaixo.",
-  copyKey: "Copiar Key",
-  copied: "COPIADO!",
-  copyFail: "FALHA AO COPIAR",
-  reloadNote: "Recarregue a página manualmente apenas quando precisar de outra key.",
-  wa: "Seguir XxdronixX Client Comunidade",
-  generating: "GERANDO...",
-  expires: "EXPIRA EM: ",
-  expired: "EXPIRADA - REINICIANDO...",
-  netErr: "Erro de rede ao salvar no Firebase."
+  sub: "// 09 NÓS DE RELÉ //",
+  verifyTag: "PORTA-00 // TRAVA DE FORMA",
+  targetMini: "ALVO",
+  confirm: "CONFIRMAR",
+  stepLabel: (n) => `NÓ ${n} / ${TOTAL_STEPS}`,
+  launch: "ABRIR NÓ",
+  next: "AVANÇAR",
+  doneTag: "09/09 // ACESSO LIBERADO",
+  copy: "COPIAR KEY",
+  copied: "COPIADO",
+  copyErr: "FALHA",
+  note: "Recarregue a página manualmente apenas para gerar outra key.",
+  wa: "XxdronixX Client Comunidade",
+  idle: ":: AGUARDANDO DISPARO ::",
+  away: ":: RASTREANDO SESSÃO EXTERNA ::",
+  ok: ":: SINCRONIZADO // PROSSIGA ::",
+  glitchErr: "V0c̣€ r3t0rn0u c3d0 // R3-4BR4 0 NÓ",
+  gen: "GERANDO...",
+  exp: "EXPIRA EM: ",
+  expOut: "EXPIRADO // REINICIANDO...",
+  net: "ERRO DE REDE"
 } : {
   client: "Client",
-  sub: "Complete the 6 steps below to receive your access key.",
-  capVerify: "Verify",
-  capSteps: "Steps 1-6",
-  capKey: "Key",
-  verifyTitle: "Security Check",
-  verifyDesc: "Select the matching shape to unlock the 6-step gateway.",
-  targetLabel: "TARGET SHAPE",
-  confirmBtn: "Confirm Verification",
-  stepCounter: (n) => `Step ${n} of ${TOTAL_STEPS}`,
-  stepHeading: (n) => `Checkpoint ${n}`,
-  stepDesc: "Open the external relay and stay outside for at least 9 seconds before returning.",
-  noticeTitle: "Security Notice",
-  noticeText: "Returning early will not count. Bots or automation will invalidate progress.",
-  locked: "Locked — open the checkpoint to begin.",
-  waiting: "Relay opened — stay away for 9s before returning.",
-  tooEarly: (s) => `Returned too soon (${s}s). Stay away for at least 9s.`,
-  unlocked: "Verified — click Continue.",
-  openRelay: "Open Checkpoint (9s)",
-  continueStep: "Continue to Next Step",
-  doneTitle: "All 6 steps completed!",
-  doneSub: "Your access key has been generated below.",
-  copyKey: "Copy Key",
-  copied: "COPIED!",
-  copyFail: "COPY FAILED",
-  reloadNote: "Reload the page manually only when you need a new key.",
-  wa: "Follow XxdronixX Client Comunidade",
-  generating: "GENERATING...",
-  expires: "EXPIRES IN: ",
-  expired: "EXPIRED - RESTARTING...",
-  netErr: "Network error saving to Firebase."
+  sub: "// 09 RELAY NODES //",
+  verifyTag: "GATE-00 // SHAPE LOCK",
+  targetMini: "MATCH",
+  confirm: "CONFIRM",
+  stepLabel: (n) => `NODE ${n} / ${TOTAL_STEPS}`,
+  launch: "LAUNCH NODE",
+  next: "PROCEED",
+  doneTag: "09/09 // ACCESS GRANTED",
+  copy: "COPY KEY",
+  copied: "COPIED",
+  copyErr: "FAILED",
+  note: "Manual page reload required for another key.",
+  wa: "XxdronixX Client Comunidade",
+  idle: ":: AWAITING LAUNCH ::",
+  away: ":: TRACKING EXTERNAL SESSION ::",
+  ok: ":: SYNCED // PROCEED ::",
+  glitchErr: "Y0u r3tUrn3d t00 s00n // R3-L4UNCH",
+  gen: "GENERATING...",
+  exp: "EXPIRES IN: ",
+  expOut: "EXPIRED // RESETTING...",
+  net: "NETWORK ERROR"
 };
 
-function applyTexts() {
+function applyLang() {
   document.documentElement.lang = isPt ? "pt-BR" : "en";
-  document.getElementById("tClient").textContent = T.client;
-  document.getElementById("tSub").textContent = T.sub;
-  document.getElementById("tCapVerify").textContent = T.capVerify;
-  document.getElementById("tCapSteps").textContent = T.capSteps;
-  document.getElementById("tCapKey").textContent = T.capKey;
-  document.getElementById("tVerifyTitle").textContent = T.verifyTitle;
-  document.getElementById("tVerifyDesc").textContent = T.verifyDesc;
-  document.getElementById("tTargetLabel").textContent = T.targetLabel;
-  document.getElementById("tConfirmBtn").textContent = T.confirmBtn;
-  document.getElementById("tNoticeTitle").textContent = T.noticeTitle;
-  document.getElementById("tNoticeText").textContent = T.noticeText;
-  document.getElementById("tOpenRelay").textContent = T.openRelay;
-  document.getElementById("tContinueStep").textContent = T.continueStep;
-  document.getElementById("tDoneTitle").textContent = T.doneTitle;
-  document.getElementById("tDoneSub").textContent = T.doneSub;
-  document.getElementById("tCopyKey").textContent = T.copyKey;
-  document.getElementById("tReloadNote").textContent = T.reloadNote;
-  document.getElementById("tWa").textContent = T.wa;
+  document.getElementById("tClient").textContent = TXT.client;
+  document.getElementById("tSub").textContent = TXT.sub;
+  document.getElementById("tVerifyTag").textContent = TXT.verifyTag;
+  document.getElementById("tTargetMini").textContent = TXT.targetMini;
+  document.getElementById("tConfirm").textContent = TXT.confirm;
+  document.getElementById("tLaunch").textContent = TXT.launch;
+  document.getElementById("tNext").textContent = TXT.next;
+  document.getElementById("tDoneTag").textContent = TXT.doneTag;
+  document.getElementById("tCopy").textContent = TXT.copy;
+  document.getElementById("tNote").textContent = TXT.note;
+  document.getElementById("tWa").textContent = TXT.wa;
 }
 
 const SHAPES = ["triangle", "circle", "square"];
 let targetShape = "";
-let queue = buildSecretQueue();
-let stepIndex = 0;
-let awaySince = null;
-let stepReady = false;
+let queue = shuffleQueue();
+let step = 0;
+let leftAt = null;
+let unlocked = false;
 let currentKey = "";
-let timerId = null;
+let timerInterval = null;
 
-function shapeSvg(shape) {
-  if (shape === "triangle") {
-    return `<svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,6 35,34 5,34" fill="currentColor"></polygon></svg>`;
+// Carrega tot.png para gerar foto espelhada no canvas
+const logoSource = new Image();
+logoSource.src = "tot.png";
+
+function renderMirroredPhoto(idx) {
+  const canvas = document.getElementById("mirrorCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#050408";
+  ctx.fillRect(0, 0, w, h);
+
+  const drawMirror = () => {
+    const mode = idx % 3;
+    ctx.save();
+    if (mode === 0) {
+      // Espelho horizontal duplo (caleidoscópio)
+      ctx.drawImage(logoSource, 0, 0, w / 2, h);
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(logoSource, 0, 0, w / 2, h);
+    } else if (mode === 1) {
+      // Espelho vertical
+      ctx.translate(0, h);
+      ctx.scale(1, -1);
+      ctx.drawImage(logoSource, 0, 0, w, h);
+    } else {
+      // Grade espelhada 2x2
+      const hw = w / 2;
+      const hh = h / 2;
+      ctx.drawImage(logoSource, 0, 0, hw, hh);
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(logoSource, 0, 0, hw, hh);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(0, h);
+      ctx.scale(1, -1);
+      ctx.drawImage(logoSource, 0, 0, hw, hh);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(w, h);
+      ctx.scale(-1, -1);
+      ctx.drawImage(logoSource, 0, 0, hw, hh);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Fatias glitch rosa
+    for (let i = 0; i < 6; i++) {
+      const sy = Math.floor(Math.random() * h);
+      const sh = 4 + Math.floor(Math.random() * 10);
+      const dx = (Math.random() - 0.5) * 28;
+      ctx.drawImage(canvas, 0, sy, w, sh, dx, sy, w, sh);
+    }
+
+    ctx.fillStyle = "rgba(255, 30, 122, 0.16)";
+    ctx.fillRect(0, 0, w, h);
+  };
+
+  if (logoSource.complete && logoSource.naturalWidth > 0) {
+    drawMirror();
+  } else {
+    logoSource.onload = drawMirror;
   }
-  if (shape === "circle") {
-    return `<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="14" fill="currentColor"></circle></svg>`;
-  }
-  return `<svg viewBox="0 0 40 40" width="40" height="40"><rect x="7" y="7" width="26" height="26" rx="3" fill="currentColor"></rect></svg>`;
 }
 
-function setStepper(phase) {
-  const n0 = document.getElementById("node0");
-  const n1 = document.getElementById("node1");
-  const n2 = document.getElementById("node2");
-  const l0 = document.getElementById("line0");
-  const l1 = document.getElementById("line1");
-
-  n0.className = "step-node" + (phase === 0 ? " active" : " done");
-  l0.className = "step-line" + (phase >= 1 ? " done" : "");
-  n1.className = "step-node" + (phase === 1 ? " active" : phase > 1 ? " done" : "");
-  l1.className = "step-line" + (phase >= 2 ? " done" : "");
-  n2.className = "step-node" + (phase === 2 ? " active" : "");
+function shapeSvg(s) {
+  if (s === "triangle") return `<svg viewBox="0 0 40 40" width="38" height="38"><polygon points="20,5 36,35 4,35" fill="currentColor"></polygon></svg>`;
+  if (s === "circle") return `<svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="14" fill="currentColor"></circle></svg>`;
+  return `<svg viewBox="0 0 40 40" width="38" height="38"><rect x="7" y="7" width="26" height="26" fill="currentColor"></rect></svg>`;
 }
 
 function showView(id) {
@@ -150,119 +183,118 @@ function showView(id) {
 }
 
 function initVerify() {
-  setStepper(0);
   targetShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-  document.getElementById("targetShapeBox").innerHTML = shapeSvg(targetShape);
+  document.getElementById("targetShape").innerHTML = shapeSvg(targetShape);
+  const btn = document.getElementById("btnVerify");
+  btn.disabled = true;
 
-  const btnConfirm = document.getElementById("btnVerifyConfirm");
-  btnConfirm.disabled = true;
-
-  document.querySelectorAll(".shape-tile").forEach(tile => {
+  document.querySelectorAll(".tile").forEach(tile => {
     tile.classList.remove("selected", "wrong");
     tile.onclick = () => {
-      document.querySelectorAll(".shape-tile").forEach(t => t.classList.remove("selected", "wrong"));
+      document.querySelectorAll(".tile").forEach(t => t.classList.remove("selected", "wrong"));
       if (tile.dataset.shape === targetShape) {
         tile.classList.add("selected");
-        btnConfirm.disabled = false;
+        btn.disabled = false;
       } else {
         tile.classList.add("wrong");
-        btnConfirm.disabled = true;
+        btn.disabled = true;
       }
     };
   });
 
-  btnConfirm.onclick = () => {
-    if (btnConfirm.disabled) return;
-    stepIndex = 0;
-    loadStep(stepIndex);
-    setStepper(1);
+  btn.onclick = () => {
+    if (btn.disabled) return;
+    step = 0;
+    loadStep(step);
     showView("viewStep");
   };
 }
 
 function loadStep(idx) {
-  awaySince = null;
-  stepReady = false;
+  leftAt = null;
+  unlocked = false;
 
-  document.getElementById("tStepCounter").textContent = T.stepCounter(idx + 1);
-  document.getElementById("stepSectorCode").textContent = `RELAY // #0${idx + 1}`;
-  document.getElementById("tStepHeading").textContent = T.stepHeading(idx + 1);
-  document.getElementById("tStepDesc").textContent = T.stepDesc;
+  const pct = Math.round((idx / TOTAL_STEPS) * 100);
+  document.getElementById("tStepLabel").textContent = TXT.stepLabel(idx + 1);
+  document.getElementById("stepPct").textContent = pct + "%";
+  document.getElementById("stepBar").style.width = pct + "%";
 
-  const pill = document.getElementById("statusPill");
-  pill.className = "status-pill";
-  document.getElementById("statusText").textContent = T.locked;
+  const code = "MR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  document.getElementById("mirrorCode").textContent = code;
+  renderMirroredPhoto(idx);
 
-  document.getElementById("btnOpenRelay").classList.remove("hidden");
-  document.getElementById("btnContinueStep").classList.add("hidden");
+  const log = document.getElementById("glitchLog");
+  log.className = "glitch-log";
+  log.textContent = TXT.idle;
+
+  document.getElementById("btnLaunch").classList.remove("hidden");
+  document.getElementById("btnNext").classList.add("hidden");
 }
 
-document.getElementById("btnOpenRelay").addEventListener("click", () => {
-  const secretUrl = queue[stepIndex];
-  awaySince = Date.now();
-  stepReady = false;
+document.getElementById("btnLaunch").addEventListener("click", () => {
+  const secretUrl = queue[step];
+  leftAt = Date.now();
+  unlocked = false;
 
-  const pill = document.getElementById("statusPill");
-  pill.className = "status-pill wait";
-  document.getElementById("statusText").textContent = T.waiting;
+  const log = document.getElementById("glitchLog");
+  log.className = "glitch-log";
+  log.textContent = TXT.away;
 
   window.open(secretUrl, "_blank", "noopener,noreferrer");
 });
 
-function verifyAwayTime() {
-  if (!awaySince || stepReady) return;
-  const elapsed = Date.now() - awaySince;
-  const sec = Math.floor(elapsed / 1000);
-  const pill = document.getElementById("statusPill");
+function checkReturn() {
+  if (!leftAt || unlocked) return;
+  const elapsed = Date.now() - leftAt;
+  leftAt = null;
 
+  const log = document.getElementById("glitchLog");
   if (elapsed >= REQUIRED_AWAY_MS) {
-    awaySince = null;
-    stepReady = true;
-    pill.className = "status-pill ok";
-    document.getElementById("statusText").textContent = T.unlocked;
-    document.getElementById("btnOpenRelay").classList.add("hidden");
-    document.getElementById("btnContinueStep").classList.remove("hidden");
+    unlocked = true;
+    log.className = "glitch-log ok";
+    log.textContent = TXT.ok;
+    document.getElementById("btnLaunch").classList.add("hidden");
+    document.getElementById("btnNext").classList.remove("hidden");
   } else {
-    awaySince = null;
-    pill.className = "status-pill err";
-    document.getElementById("statusText").textContent = T.tooEarly(sec);
-    document.getElementById("btnContinueStep").classList.add("hidden");
+    log.className = "glitch-log err";
+    log.textContent = TXT.glitchErr;
+    document.getElementById("btnNext").classList.add("hidden");
   }
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") verifyAwayTime();
+  if (document.visibilityState === "visible") checkReturn();
 });
-window.addEventListener("focus", verifyAwayTime);
+window.addEventListener("focus", checkReturn);
 
-document.getElementById("btnContinueStep").addEventListener("click", () => {
-  if (!stepReady) return;
-  stepIndex++;
-  if (stepIndex < TOTAL_STEPS) {
-    loadStep(stepIndex);
+document.getElementById("btnNext").addEventListener("click", () => {
+  if (!unlocked) return;
+  step++;
+  if (step < TOTAL_STEPS) {
+    loadStep(step);
   } else {
-    setStepper(2);
-    showView("viewDone");
-    generateFirebaseKey();
+    document.getElementById("stepBar").style.width = "100%";
+    document.getElementById("stepPct").textContent = "100%";
+    showView("viewKey");
+    generateKey();
   }
 });
 
 function block3() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
-  for (let i = 0; i < 3; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
+  let r = "";
+  for (let i = 0; i < 3; i++) r += chars[Math.floor(Math.random() * chars.length)];
+  return r;
 }
 
-function startKeyCountdown(expiraEm) {
-  clearInterval(timerId);
+function startTimer(expiraEm) {
+  clearInterval(timerInterval);
   const el = document.getElementById("keyTimer");
-
-  function tick() {
+  const tick = () => {
     const diff = expiraEm - Date.now();
     if (diff <= 0) {
-      clearInterval(timerId);
-      el.textContent = T.expired;
+      clearInterval(timerInterval);
+      el.textContent = TXT.expOut;
       setTimeout(() => window.location.reload(), 1800);
       return;
     }
@@ -270,28 +302,25 @@ function startKeyCountdown(expiraEm) {
     const hh = String(Math.floor(s / 3600)).padStart(2, "0");
     const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
     const ss = String(s % 60).padStart(2, "0");
-    el.textContent = `${T.expires}${hh}:${mm}:${ss}`;
-  }
-
+    el.textContent = TXT.exp + hh + ":" + mm + ":" + ss;
+  };
   tick();
-  timerId = setInterval(tick, 1000);
+  timerInterval = setInterval(tick, 1000);
 }
 
-async function generateFirebaseKey() {
-  const keyBox = document.getElementById("keyBox");
-  const errEl = document.getElementById("keyErr");
-  const copyBtn = document.getElementById("btnCopyKey");
-
-  errEl.textContent = "";
-  keyBox.textContent = T.generating;
-  copyBtn.disabled = true;
+async function generateKey() {
+  const out = document.getElementById("keyOut");
+  const err = document.getElementById("keyErr");
+  const btn = document.getElementById("btnCopy");
+  err.textContent = "";
+  out.textContent = TXT.gen;
+  btn.disabled = true;
 
   try {
     const now = Date.now();
     const exp = now + DURACAO_MS;
-    const key = `${KEY_PREFIX}-${block3()}-${block3()}-${block3()}`;
-
-    const res = await fetch(`${DB_BASE_URL}/codigos_acesso/${encodeURIComponent(key)}.json`, {
+    const k = `${KEY_PREFIX}-${block3()}-${block3()}-${block3()}`;
+    const res = await fetch(`${DB_BASE_URL}/codigos_acesso/${encodeURIComponent(k)}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -302,27 +331,24 @@ async function generateFirebaseKey() {
         duracao_configurada: DURACAO_STR
       })
     });
-
     if (!res.ok) {
-      errEl.textContent = `HTTP ${res.status}`;
-      keyBox.textContent = "ERROR";
+      err.textContent = "HTTP " + res.status;
+      out.textContent = "ERROR";
       return;
     }
-
-    currentKey = key;
-    keyBox.textContent = key;
-    copyBtn.disabled = false;
-    startKeyCountdown(exp);
+    currentKey = k;
+    out.textContent = k;
+    btn.disabled = false;
+    startTimer(exp);
   } catch (e) {
-    errEl.textContent = T.netErr;
-    keyBox.textContent = "OFFLINE";
+    err.textContent = TXT.net;
+    out.textContent = "OFFLINE";
   }
 }
 
 function copyFallback(text) {
   const ta = document.createElement("textarea");
   ta.value = text;
-  ta.setAttribute("readonly", "");
   ta.style.position = "fixed";
   ta.style.opacity = "0";
   document.body.appendChild(ta);
@@ -334,9 +360,9 @@ function copyFallback(text) {
   return ok;
 }
 
-document.getElementById("btnCopyKey").addEventListener("click", async () => {
+document.getElementById("btnCopy").addEventListener("click", async () => {
   if (!currentKey) return;
-  const label = document.getElementById("tCopyKey");
+  const span = document.getElementById("tCopy");
   let ok = false;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try { await navigator.clipboard.writeText(currentKey); ok = true; }
@@ -344,9 +370,9 @@ document.getElementById("btnCopyKey").addEventListener("click", async () => {
   } else {
     ok = copyFallback(currentKey);
   }
-  label.textContent = ok ? T.copied : T.copyFail;
-  setTimeout(() => { label.textContent = T.copyKey; }, 1800);
+  span.textContent = ok ? TXT.copied : TXT.copyErr;
+  setTimeout(() => { span.textContent = TXT.copy; }, 1600);
 });
 
-applyTexts();
+applyLang();
 initVerify();
