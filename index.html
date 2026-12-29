@@ -52,7 +52,7 @@
         </button>
       </div>
 
-      <!-- ETAPA 1..9: Desafios com foto espelhada e URL oculta -->
+      <!-- ETAPA 1..9: Desafios (sem foto embaixo, sem MR-XXXX, sem LOCKED) -->
       <div id="viewStep" class="view">
         <div class="meter">
           <span id="tStepLabel">NODE 1 / 9</span>
@@ -62,17 +62,8 @@
           <div id="stepBar" class="meter-fill"></div>
         </div>
 
-        <div class="mirror-card">
-          <div class="mirror-top">
-            <span class="mirror-code" id="mirrorCode">MIRROR-X1</span>
-            <span class="mirror-flag">LOCKED</span>
-          </div>
-
-          <div class="mirror-stage">
-            <canvas id="mirrorCanvas" width="320" height="150"></canvas>
-            <div class="mirror-overlay" aria-hidden="true"></div>
-          </div>
-
+        <div class="node-card">
+          <div id="waitRule" class="wait-rule">15 SECONDS OUTSIDE</div>
           <div id="glitchLog" class="glitch-log">:: IDLE ::</div>
         </div>
 
