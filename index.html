@@ -22,10 +22,9 @@
       <div class="lang-pill" id="langBadge">PT</div>
     </header>
 
-    <!-- Tela inicial de verificação (estilo do print, em preto e rosa) -->
     <section class="verify-card" id="verifyGateCard">
       <div class="shield-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
           <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
         </svg>
       </div>
@@ -34,7 +33,7 @@
 
       <div class="target-box">
         <span data-i18n="gateTargetLabel">Destino da sessão:</span>
-        <code>XxdronixX Key Gate • 6 etapas</code>
+        <code>XxdronixX Key Gate • 6 sites</code>
       </div>
 
       <div class="shape-prompt">
@@ -48,17 +47,16 @@
         <button type="button" class="shape-btn" data-shape="square" aria-label="Quadrado">■</button>
       </div>
 
-      <button type="button" id="btnConfirmGate" class="btn-pink" data-i18n="confirmGate">
+      <button type="button" id="btnConfirmGate" class="btn-pink" disabled data-i18n="confirmGate">
         Confirmar Verificação
       </button>
       <div id="gateErr" class="err-msg" role="alert"></div>
       <div class="gate-foot" data-i18n="gateFoot">Verificação de segurança obrigatória</div>
     </section>
 
-    <!-- Barra de progresso e 6 desafios -->
     <section class="progress-wrap" id="progressWrap" hidden>
       <div class="progress-meta">
-        <span data-i18n="progressLabel">Desafios</span>
+        <span data-i18n="progressLabel">Sites</span>
         <strong id="progressText">0 / 6</strong>
       </div>
       <div class="progress-track">
@@ -67,32 +65,22 @@
     </section>
 
     <section class="card" id="challengeCard" hidden>
-      <div class="step-tag" id="stepTag">DESAFIO 1 DE 6</div>
+      <div class="step-tag" id="stepTag">SITE 1 DE 6</div>
       <h2 class="step-title" id="stepTitle"></h2>
       <p class="step-desc" id="stepDesc"></p>
 
-      <div class="external-box" id="externalBox">
+      <div class="external-box">
         <a
           id="refLink"
-          href="https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/"
+          href="#"
           target="_blank"
           rel="noopener noreferrer"
           class="link-btn"
           data-i18n="openChallengeLink"
         >
-          Abrir site do desafio
+          Abrir site aleatório
         </a>
-        <div class="countdown-pill" id="stepTimer" hidden>00s</div>
-      </div>
-
-      <div class="challenge-input-wrap" id="inputWrap">
-        <input
-          type="text"
-          id="challengeAnswer"
-          class="answer-input"
-          autocomplete="off"
-          spellcheck="false"
-        />
+        <div class="countdown-pill" id="awayStatus">0/9s</div>
       </div>
 
       <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep" hidden>
@@ -102,7 +90,6 @@
       <div id="errMsg" class="err-msg" role="alert"></div>
     </section>
 
-    <!-- Resultado da Key -->
     <section class="key-card" id="resultCard" hidden>
       <div class="badge-live" data-i18n="keyUnlocked">KEY LIBERADA</div>
       <div id="keyText" class="key-box"></div>
@@ -111,7 +98,7 @@
         Copiar Key
       </button>
       <p class="lock-note" data-i18n="noResetNote">
-        Sem botão de repetir: ao expirar o tempo ou sair da tela, o site reinicia automaticamente.
+        Sem botão de repetir: só reinicia automaticamente quando o timer de 03:30:01 expirar.
       </p>
     </section>
 
