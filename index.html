@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>XxdronixX Client — Key Gate</title>
-  <link rel="icon" type="image/png" href="photo.png" />
+  <link rel="icon" type="image/png" href="tot.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
   <main class="shell">
     <header class="brand-header">
       <div class="logo-frame">
-        <img src="photo.png" alt="XxdronixX Logo" class="logo-img" />
+        <img src="tot.png" alt="XxdronixX Logo" class="logo-img" />
       </div>
       <div class="brand-copy">
         <h1 class="brand-title"><span class="accent-pink">XxdronixX</span> Client</h1>
@@ -22,7 +22,41 @@
       <div class="lang-pill" id="langBadge">PT</div>
     </header>
 
-    <section class="progress-wrap" aria-label="Progress">
+    <!-- Tela inicial de verificação (estilo do print, em preto e rosa) -->
+    <section class="verify-card" id="verifyGateCard">
+      <div class="shield-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+        </svg>
+      </div>
+      <h2 class="verify-title" data-i18n="gateTitle">Acessar o Conteúdo</h2>
+      <p class="verify-sub" data-i18n="gateSub">Complete a verificação de segurança para continuar</p>
+
+      <div class="target-box">
+        <span data-i18n="gateTargetLabel">Destino da sessão:</span>
+        <code>XxdronixX Key Gate • 6 etapas</code>
+      </div>
+
+      <div class="shape-prompt">
+        <p data-i18n="pickShape">Clique na forma igual a esta:</p>
+        <div class="target-shape-box" id="targetShapeBox"></div>
+      </div>
+
+      <div class="shape-choices" id="shapeChoices">
+        <button type="button" class="shape-btn" data-shape="triangle" aria-label="Triângulo">▲</button>
+        <button type="button" class="shape-btn" data-shape="circle" aria-label="Círculo">●</button>
+        <button type="button" class="shape-btn" data-shape="square" aria-label="Quadrado">■</button>
+      </div>
+
+      <button type="button" id="btnConfirmGate" class="btn-pink" data-i18n="confirmGate">
+        Confirmar Verificação
+      </button>
+      <div id="gateErr" class="err-msg" role="alert"></div>
+      <div class="gate-foot" data-i18n="gateFoot">Verificação de segurança obrigatória</div>
+    </section>
+
+    <!-- Barra de progresso e 6 desafios -->
+    <section class="progress-wrap" id="progressWrap" hidden>
       <div class="progress-meta">
         <span data-i18n="progressLabel">Desafios</span>
         <strong id="progressText">0 / 6</strong>
@@ -32,9 +66,9 @@
       </div>
     </section>
 
-    <section class="card" id="challengeCard">
+    <section class="card" id="challengeCard" hidden>
       <div class="step-tag" id="stepTag">DESAFIO 1 DE 6</div>
-      <h2 class="step-title" id="stepTitle">Carregando...</h2>
+      <h2 class="step-title" id="stepTitle"></h2>
       <p class="step-desc" id="stepDesc"></p>
 
       <div class="external-box" id="externalBox">
@@ -46,13 +80,12 @@
           class="link-btn"
           data-i18n="openChallengeLink"
         >
-          Abrir página do desafio
+          Abrir site do desafio
         </a>
-        <div class="countdown-pill" id="stepTimer">00s</div>
+        <div class="countdown-pill" id="stepTimer" hidden>00s</div>
       </div>
 
       <div class="challenge-input-wrap" id="inputWrap">
-        <label for="challengeAnswer" id="answerLabel" class="sr-only">Resposta</label>
         <input
           type="text"
           id="challengeAnswer"
@@ -62,13 +95,14 @@
         />
       </div>
 
-      <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep">
-        Validar desafio
+      <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep" hidden>
+        Continuar
       </button>
 
       <div id="errMsg" class="err-msg" role="alert"></div>
     </section>
 
+    <!-- Resultado da Key -->
     <section class="key-card" id="resultCard" hidden>
       <div class="badge-live" data-i18n="keyUnlocked">KEY LIBERADA</div>
       <div id="keyText" class="key-box"></div>
@@ -77,7 +111,7 @@
         Copiar Key
       </button>
       <p class="lock-note" data-i18n="noResetNote">
-        Sessão travada: ao expirar o tempo ou sair da tela, o site reinicia automaticamente.
+        Sem botão de repetir: ao expirar o tempo ou sair da tela, o site reinicia automaticamente.
       </p>
     </section>
 
