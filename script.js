@@ -2,7 +2,19 @@ const DB_BASE_URL = "https://on-and-off-de806-default-rtdb.firebaseio.com";
 const KEY_PREFIX = "XxdronixX";
 const DURACAO_STR = "03:30:01";
 const DURACAO_MS = ((3 * 3600) + (30 * 60) + 1) * 1000;
-const REF_URL = "https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/";
+const TOTAL_SITES = 6;
+const AWAY_REQUIRED_MS = 9000;
+
+const SITE_POOL = [
+  "https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/",
+  "https://pipefitter.in/studyinsurances/",
+  "https://pipefitter.in/",
+  "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
+  "https://web.dev/articles/bfcache",
+  "https://firebase.google.com/docs/database",
+  "https://pages.github.com/",
+  "https://www.w3.org/TR/page-visibility/"
+];
 
 const SHAPES = {
   triangle: "▲",
@@ -21,21 +33,22 @@ const I18N = {
     confirmGate: "Confirmar Verificação",
     gateFoot: "Verificação de segurança obrigatória",
     wrongShape: "Forma incorreta. Selecione a forma igual à exibida.",
-    progressLabel: "Desafios",
-    openChallengeLink: "Abrir site do desafio",
+    progressLabel: "Sites",
+    openChallengeLink: "Abrir site aleatório",
     verifyStep: "Continuar",
     keyUnlocked: "KEY LIBERADA",
     copyKey: "Copiar Key",
     copied: "COPIADA!",
     copyFailed: "FALHA AO COPIAR",
-    noResetNote: "Sem botão de repetir: ao expirar o tempo ou sair da tela, o site reinicia automaticamente.",
+    noResetNote: "Sem botão de repetir: só reinicia automaticamente quando o timer de 03:30:01 expirar.",
     joinChannel: "Join meu canal • Follow the",
     supportLabel: "Suporte:",
-    stepPrefix: (n, t) => `DESAFIO ${n} DE ${t}`,
-    wrongAnswer: "Resposta incorreta. Tente novamente.",
+    stepPrefix: (n, t) => `SITE ${n} DE ${t}`,
+    stepTitle: "Visite o site por pelo menos 9s",
+    stepDesc: "Abra o site sorteado e fique fora por no mínimo 9 segundos antes de voltar. Se voltar antes, não conta.",
+    tooFast: (sec) => `Voltou rápido demais (${sec}s de 9s). Não contou! Abra o site de novo e fique 9s fora.`,
     generating: "GERANDO KEY...",
-    expired: "EXPIRADA — REINICIANDO...",
-    restartedAway: "Você saiu da tela. A verificação foi reiniciada."
+    expired: "EXPIRADA — REINICIANDO..."
   },
   en: {
     badge: "EN",
@@ -47,21 +60,22 @@ const I18N = {
     confirmGate: "Confirm Verification",
     gateFoot: "Mandatory security verification",
     wrongShape: "Wrong shape. Pick the matching one.",
-    progressLabel: "Challenges",
-    openChallengeLink: "Open challenge site",
+    progressLabel: "Sites",
+    openChallengeLink: "Open random site",
     verifyStep: "Continue",
     keyUnlocked: "KEY UNLOCKED",
     copyKey: "Copy Key",
     copied: "COPIED!",
     copyFailed: "COPY FAILED",
-    noResetNote: "No replay button: when the timer ends or you leave the screen, the site auto-restarts.",
+    noResetNote: "No replay button: only auto-restarts when the 03:30:01 timer expires.",
     joinChannel: "Join meu canal • Follow the",
     supportLabel: "Support:",
-    stepPrefix: (n, t) => `CHALLENGE ${n} OF ${t}`,
-    wrongAnswer: "Incorrect answer. Try again.",
+    stepPrefix: (n, t) => `SITE ${n} OF ${t}`,
+    stepTitle: "Stay on the site for at least 9s",
+    stepDesc: "Open the random site and stay away for at least 9 seconds before coming back. Returning early does not count.",
+    tooFast: (sec) => `Returned too soon (${sec}s / 9s). Did not count! Open the site again for 9s.`,
     generating: "GENERATING KEY...",
-    expired: "EXPIRED — RESTARTING...",
-    restartedAway: "You left the screen. Verification restarted."
+    expired: "EXPIRED — RESTARTING..."
   },
   es: {
     badge: "ES",
@@ -73,89 +87,24 @@ const I18N = {
     confirmGate: "Confirmar Verificación",
     gateFoot: "Verificación de seguridad obligatoria",
     wrongShape: "Forma incorrecta. Elige la que coincide.",
-    progressLabel: "Retos",
-    openChallengeLink: "Abrir sitio del reto",
+    progressLabel: "Sitios",
+    openChallengeLink: "Abrir sitio aleatorio",
     verifyStep: "Continuar",
     keyUnlocked: "KEY DESBLOQUEADA",
     copyKey: "Copiar Key",
     copied: "¡COPIADA!",
     copyFailed: "ERROR AL COPIAR",
-    noResetNote: "Sin botón de repetir: al vencer el tiempo o salir de la pantalla, se reinicia solo.",
+    noResetNote: "Sin botón de repetir: solo se reinicia cuando expire el timer de 03:30:01.",
     joinChannel: "Join meu canal • Follow the",
     supportLabel: "Soporte:",
-    stepPrefix: (n, t) => `RETO ${n} DE ${t}`,
-    wrongAnswer: "Respuesta incorrecta. Inténtalo de nuevo.",
+    stepPrefix: (n, t) => `SITIO ${n} DE ${t}`,
+    stepTitle: "Quédate en el sitio al menos 9s",
+    stepDesc: "Abre el sitio aleatorio y mantente fuera al menos 9 segundos antes de volver. Si vuelves antes, no cuenta.",
+    tooFast: (sec) => `Volviste muy rápido (${sec}s / 9s). ¡No contó! Abre el sitio de nuevo por 9s.`,
     generating: "GENERANDO KEY...",
-    expired: "EXPIRADA — REINICIANDO...",
-    restartedAway: "Saliste de la pantalla. La verificación se reinició."
+    expired: "EXPIRADA — REINICIANDO..."
   }
 };
-
-const CHALLENGES = [
-  {
-    type: "ref_wait",
-    waitSec: 7,
-    title: { pt: "Abrir o site do desafio", en: "Open the challenge site", es: "Abrir el sitio del reto" },
-    desc: {
-      pt: "Clique em 'Abrir site do desafio'. Só depois de abrir é que o tempo começa e o botão Continuar aparece.",
-      en: "Click 'Open challenge site'. The timer only starts after opening, then Continue appears.",
-      es: "Haz clic en 'Abrir sitio del reto'. El tiempo empieza al abrir y luego aparece Continuar."
-    }
-  },
-  {
-    type: "answer",
-    placeholder: { pt: "Digite: PIPEFITTER", en: "Type: PIPEFITTER", es: "Escribe: PIPEFITTER" },
-    answers: ["pipefitter"],
-    title: { pt: "Código do domínio", en: "Domain code", es: "Código del dominio" },
-    desc: {
-      pt: "Confirme o nome principal da URL do desafio.",
-      en: "Confirm the main name in the challenge URL.",
-      es: "Confirma el nombre principal de la URL del reto."
-    }
-  },
-  {
-    type: "ref_wait",
-    waitSec: 9,
-    title: { pt: "Segunda leitura (2026)", en: "Second check (2026)", es: "Segunda lectura (2026)" },
-    desc: {
-      pt: "Abra novamente o site para iniciar a contagem desta etapa.",
-      en: "Open the site again to start this step's countdown.",
-      es: "Abre el sitio de nuevo para iniciar la cuenta de este paso."
-    }
-  },
-  {
-    type: "answer",
-    placeholder: { pt: "Digite: 2026", en: "Type: 2026", es: "Escribe: 2026" },
-    answers: ["2026"],
-    title: { pt: "Ano do guia", en: "Guide year", es: "Año de la guía" },
-    desc: {
-      pt: "Informe o ano exibido no link de referência.",
-      en: "Enter the year shown in the reference link.",
-      es: "Ingresa el año que aparece en el enlace."
-    }
-  },
-  {
-    type: "answer",
-    placeholder: { pt: "Digite: INDIA", en: "Type: INDIA", es: "Escribe: INDIA" },
-    answers: ["india", "índia"],
-    title: { pt: "Região do desafio", en: "Challenge region", es: "Región del reto" },
-    desc: {
-      pt: "Qual país aparece no título do desafio?",
-      en: "Which country appears in the challenge title?",
-      es: "¿Qué país aparece en el título del reto?"
-    }
-  },
-  {
-    type: "ref_wait",
-    waitSec: 10,
-    title: { pt: "Validação final", en: "Final validation", es: "Validación final" },
-    desc: {
-      pt: "Abra o site uma última vez e aguarde o contador zerar para liberar a key.",
-      en: "Open the site one last time and wait for the timer to unlock the key.",
-      es: "Abre el sitio por última vez y espera la cuenta para liberar la key."
-    }
-  }
-];
 
 function detectLang() {
   const nav = (navigator.language || "pt").toLowerCase();
@@ -167,17 +116,16 @@ function detectLang() {
 const lang = detectLang();
 const T = I18N[lang];
 
-let gatePassed = false;
 let targetShape = "circle";
 let pickedShape = "";
 let stepIndex = 0;
-let refOpened = false;
-let countdownEndsAt = 0;
-let stepInterval = null;
+let roundSites = [];
+let leftAtMs = 0;
+let waitingReturn = false;
+let stepCompleted = false;
 let expireInterval = null;
 let currentKey = "";
 let keyIssued = false;
-let leftForExternal = false;
 
 function applyI18n() {
   document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
@@ -188,12 +136,27 @@ function applyI18n() {
   });
 }
 
+function buildRandomSites() {
+  const pool = [...SITE_POOL];
+  const picked = [];
+  while (picked.length < TOTAL_SITES) {
+    if (pool.length === 0) pool.push(...SITE_POOL);
+    const idx = Math.floor(Math.random() * pool.length);
+    const base = pool.splice(idx, 1)[0];
+    const sep = base.includes("?") ? "&" : "?";
+    const token = Math.random().toString(36).slice(2, 7);
+    picked.push(`${base}${sep}xx_step=${picked.length + 1}&r=${token}`);
+  }
+  return picked;
+}
+
 function setupShapeGate(notice = "") {
   const keys = Object.keys(SHAPES);
   targetShape = keys[Math.floor(Math.random() * keys.length)];
   pickedShape = "";
   document.getElementById("targetShapeBox").textContent = SHAPES[targetShape];
   document.getElementById("gateErr").textContent = notice;
+  document.getElementById("btnConfirmGate").disabled = true;
   document.querySelectorAll(".shape-btn").forEach((btn) => btn.classList.remove("active"));
 }
 
@@ -205,83 +168,37 @@ function bloco3() {
 }
 
 function renderStep(notice = "") {
-  clearInterval(stepInterval);
-  const ch = CHALLENGES[stepIndex];
-  const total = CHALLENGES.length;
+  leftAtMs = 0;
+  waitingReturn = false;
+  stepCompleted = false;
 
-  document.getElementById("progressText").textContent = `${stepIndex} / ${total}`;
-  document.getElementById("progressFill").style.width = `${(stepIndex / total) * 100}%`;
-  document.getElementById("stepTag").textContent = T.stepPrefix(stepIndex + 1, total);
-  document.getElementById("stepTitle").textContent = ch.title[lang];
-  document.getElementById("stepDesc").textContent = ch.desc[lang];
+  document.getElementById("progressText").textContent = `${stepIndex} / ${TOTAL_SITES}`;
+  document.getElementById("progressFill").style.width = `${(stepIndex / TOTAL_SITES) * 100}%`;
+  document.getElementById("stepTag").textContent = T.stepPrefix(stepIndex + 1, TOTAL_SITES);
+  document.getElementById("stepTitle").textContent = T.stepTitle;
+  document.getElementById("stepDesc").textContent = T.stepDesc;
+  document.getElementById("refLink").href = roundSites[stepIndex];
+  document.getElementById("awayStatus").textContent = "0/9s";
+  document.getElementById("btnVerify").hidden = true;
+  document.getElementById("btnVerify").disabled = true;
   document.getElementById("errMsg").textContent = notice;
-
-  const extBox = document.getElementById("externalBox");
-  const timerEl = document.getElementById("stepTimer");
-  const inputWrap = document.getElementById("inputWrap");
-  const inputEl = document.getElementById("challengeAnswer");
-  const btnVerify = document.getElementById("btnVerify");
-
-  refOpened = false;
-  countdownEndsAt = 0;
-
-  if (ch.type === "ref_wait") {
-    extBox.style.display = "flex";
-    inputWrap.style.display = "none";
-    timerEl.hidden = true;
-    btnVerify.hidden = true; // Só aparece depois que abrir o site e o tempo terminar
-  } else {
-    extBox.style.display = "none";
-    timerEl.hidden = true;
-    inputWrap.style.display = "block";
-    inputEl.value = "";
-    inputEl.placeholder = ch.placeholder[lang];
-    btnVerify.hidden = false;
-    btnVerify.disabled = false;
-    btnVerify.textContent = T.verifyStep;
-    inputEl.focus();
-  }
 }
 
-function startStepCountdownAfterOpen(waitSec) {
-  clearInterval(stepInterval);
-  const timerEl = document.getElementById("stepTimer");
-  const btnVerify = document.getElementById("btnVerify");
-
-  countdownEndsAt = Date.now() + waitSec * 1000;
-  timerEl.hidden = false;
-  btnVerify.hidden = true;
-
-  function tick() {
-    const rem = Math.max(0, Math.ceil((countdownEndsAt - Date.now()) / 1000));
-    timerEl.textContent = `${rem}s`;
-    if (rem <= 0) {
-      clearInterval(stepInterval);
-      btnVerify.hidden = false;
-      btnVerify.disabled = false;
-      btnVerify.textContent = T.verifyStep;
-    }
-  }
-
-  tick();
-  stepInterval = setInterval(tick, 250);
-}
-
-function resetAll(notice = "") {
-  clearInterval(stepInterval);
+function resetAll() {
   clearInterval(expireInterval);
-  gatePassed = false;
   stepIndex = 0;
-  refOpened = false;
+  roundSites = buildRandomSites();
+  leftAtMs = 0;
+  waitingReturn = false;
+  stepCompleted = false;
   currentKey = "";
   keyIssued = false;
-  leftForExternal = false;
 
   document.getElementById("resultCard").hidden = true;
   document.getElementById("challengeCard").hidden = true;
   document.getElementById("progressWrap").hidden = true;
   document.getElementById("verifyGateCard").hidden = false;
-  setupShapeGate(notice);
+  setupShapeGate("");
 }
 
 function startKeyTimer(expiraEm) {
@@ -341,7 +258,7 @@ async function generateKeyInFirebase() {
 
     currentKey = key;
     keyIssued = true;
-    document.getElementById("progressText").textContent = `${CHALLENGES.length} / ${CHALLENGES.length}`;
+    document.getElementById("progressText").textContent = `${TOTAL_SITES} / ${TOTAL_SITES}`;
     document.getElementById("progressFill").style.width = "100%";
     document.getElementById("challengeCard").hidden = true;
     document.getElementById("resultCard").hidden = false;
@@ -355,21 +272,8 @@ async function generateKeyInFirebase() {
 }
 
 async function verifyStep() {
-  const ch = CHALLENGES[stepIndex];
-  const errEl = document.getElementById("errMsg");
-  errEl.textContent = "";
-
-  if (ch.type === "ref_wait") {
-    if (!refOpened || Date.now() < countdownEndsAt) return;
-  } else {
-    const val = (document.getElementById("challengeAnswer").value || "").trim().toLowerCase();
-    if (!ch.answers.includes(val)) {
-      errEl.textContent = T.wrongAnswer;
-      return;
-    }
-  }
-
-  if (stepIndex + 1 < CHALLENGES.length) {
+  if (!stepCompleted) return;
+  if (stepIndex + 1 < TOTAL_SITES) {
     stepIndex += 1;
     renderStep("");
   } else {
@@ -412,43 +316,67 @@ document.querySelectorAll(".shape-btn").forEach((btn) => {
     document.querySelectorAll(".shape-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     pickedShape = btn.dataset.shape;
+    document.getElementById("btnConfirmGate").disabled = false;
     document.getElementById("gateErr").textContent = "";
   });
 });
 
 document.getElementById("btnConfirmGate").addEventListener("click", () => {
+  if (!pickedShape) return;
   if (pickedShape !== targetShape) {
-    document.getElementById("gateErr").textContent = T.wrongShape;
     setupShapeGate(T.wrongShape);
     return;
   }
-  gatePassed = true;
   document.getElementById("verifyGateCard").hidden = true;
   document.getElementById("progressWrap").hidden = false;
   document.getElementById("challengeCard").hidden = false;
   renderStep("");
 });
 
-const refLink = document.getElementById("refLink");
-refLink.href = REF_URL;
-refLink.addEventListener("click", () => {
-  const ch = CHALLENGES[stepIndex];
-  if (!ch || ch.type !== "ref_wait") return;
-  leftForExternal = true;
-  if (!refOpened) {
-    refOpened = true;
-    startStepCountdownAfterOpen(ch.waitSec);
-  }
+document.getElementById("refLink").addEventListener("click", () => {
+  waitingReturn = true;
+  leftAtMs = Date.now();
+  stepCompleted = false;
+  document.getElementById("btnVerify").hidden = true;
+  document.getElementById("btnVerify").disabled = true;
+  document.getElementById("errMsg").textContent = "";
 });
 
 document.getElementById("btnVerify").addEventListener("click", verifyStep);
 document.getElementById("btnCopy").addEventListener("click", copyKey);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && leftForExternal && keyIssued) {
-    resetAll(T.restartedAway);
+  if (keyIssued) return;
+  if (document.hidden) {
+    if (waitingReturn && !leftAtMs) {
+      leftAtMs = Date.now();
+    }
+    return;
+  }
+
+  if (waitingReturn && leftAtMs > 0) {
+    const awayMs = Date.now() - leftAtMs;
+    const awaySec = Math.floor(awayMs / 1000);
+    waitingReturn = false;
+    leftAtMs = 0;
+
+    if (awayMs >= AWAY_REQUIRED_MS) {
+      stepCompleted = true;
+      document.getElementById("awayStatus").textContent = "9/9s ✓";
+      document.getElementById("errMsg").textContent = "";
+      const btn = document.getElementById("btnVerify");
+      btn.hidden = false;
+      btn.disabled = false;
+      btn.textContent = T.verifyStep;
+    } else {
+      stepCompleted = false;
+      document.getElementById("awayStatus").textContent = `${awaySec}/9s`;
+      document.getElementById("btnVerify").hidden = true;
+      document.getElementById("btnVerify").disabled = true;
+      document.getElementById("errMsg").textContent = T.tooFast(awaySec);
+    }
   }
 });
 
 applyI18n();
-resetAll("");
+resetAll();
