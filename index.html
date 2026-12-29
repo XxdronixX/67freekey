@@ -42,12 +42,12 @@
       </div>
 
       <div class="shape-choices" id="shapeChoices">
-        <button type="button" class="shape-btn" data-shape="triangle" aria-label="Triângulo">▲</button>
-        <button type="button" class="shape-btn" data-shape="circle" aria-label="Círculo">●</button>
-        <button type="button" class="shape-btn" data-shape="square" aria-label="Quadrado">■</button>
+        <button type="button" class="shape-btn" data-shape="triangle" aria-label="Triângulo" aria-pressed="false">▲</button>
+        <button type="button" class="shape-btn" data-shape="circle" aria-label="Círculo" aria-pressed="false">●</button>
+        <button type="button" class="shape-btn" data-shape="square" aria-label="Quadrado" aria-pressed="false">■</button>
       </div>
 
-      <button type="button" id="btnConfirmGate" class="btn-pink" disabled data-i18n="confirmGate">
+      <button type="button" id="btnConfirmGate" class="btn-pink" disabled aria-disabled="true" data-i18n="confirmGate">
         Confirmar Verificação
       </button>
       <div id="gateErr" class="err-msg" role="alert"></div>
@@ -83,7 +83,7 @@
         <div class="countdown-pill" id="awayStatus">0/9s</div>
       </div>
 
-      <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep" hidden>
+      <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep" hidden disabled aria-disabled="true">
         Continuar
       </button>
 
