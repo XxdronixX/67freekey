@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XxdronixX Client — Key Gate</title>
+  <link rel="icon" type="image/png" href="photo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <main class="shell">
+    <header class="brand-header">
+      <div class="logo-frame">
+        <img src="photo.png" alt="XxdronixX Logo" class="logo-img" />
+      </div>
+      <div class="brand-copy">
+        <h1 class="brand-title"><span class="accent-pink">XxdronixX</span> Client</h1>
+        <p class="brand-sub" data-i18n="subtitle">CHALLENGE KEY TERMINAL</p>
+      </div>
+      <div class="lang-pill" id="langBadge">PT</div>
+    </header>
+
+    <section class="progress-wrap" aria-label="Progress">
+      <div class="progress-meta">
+        <span data-i18n="progressLabel">Desafios</span>
+        <strong id="progressText">0 / 6</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="card" id="challengeCard">
+      <div class="step-tag" id="stepTag">DESAFIO 1 DE 6</div>
+      <h2 class="step-title" id="stepTitle">Carregando...</h2>
+      <p class="step-desc" id="stepDesc"></p>
+
+      <div class="external-box" id="externalBox">
+        <a
+          id="refLink"
+          href="https://pipefitter.in/studyinsurances/best-cancer-treatment-hospitals-in-india-2026-with-cost/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-btn"
+          data-i18n="openChallengeLink"
+        >
+          Abrir página do desafio
+        </a>
+        <div class="countdown-pill" id="stepTimer">00s</div>
+      </div>
+
+      <div class="challenge-input-wrap" id="inputWrap">
+        <label for="challengeAnswer" id="answerLabel" class="sr-only">Resposta</label>
+        <input
+          type="text"
+          id="challengeAnswer"
+          class="answer-input"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <button type="button" id="btnVerify" class="btn-pink" data-i18n="verifyStep">
+        Validar desafio
+      </button>
+
+      <div id="errMsg" class="err-msg" role="alert"></div>
+    </section>
+
+    <section class="key-card" id="resultCard" hidden>
+      <div class="badge-live" data-i18n="keyUnlocked">KEY LIBERADA</div>
+      <div id="keyText" class="key-box"></div>
+      <div id="timerText" class="timer-box">03:30:01</div>
+      <button type="button" id="btnCopy" class="btn-copy" data-i18n="copyKey">
+        Copiar Key
+      </button>
+      <p class="lock-note" data-i18n="noResetNote">
+        Sessão travada: ao expirar o tempo ou sair da tela, o site reinicia automaticamente.
+      </p>
+    </section>
+
+    <footer class="footer-panel">
+      <a
+        href="https://whatsapp.com/channel/0029Vb9UXGAGzzKSntfuZJ2B"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="wa-link"
+      >
+        <span data-i18n="joinChannel">Join meu canal • Follow the</span>
+        <strong>XxdronixX Client Comunidade</strong>
+        <span class="wa-tag">WhatsApp</span>
+      </a>
+
+      <div class="support-row">
+        <span data-i18n="supportLabel">Suporte:</span>
+        <a href="mailto:rodnrodn477@gmail.com">rodnrodn477@gmail.com</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
